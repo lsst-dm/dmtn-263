@@ -97,6 +97,12 @@ The code for this is in consdbhelp.py.
 Each of the 3 DB updates run at different cadences.
 All are called from ScheduleLoop.py - which runs each in its own thread using asyncio runner.
 
+\paragraph{State of obsplan entries}
+Obsplan {\texttt execution\_status} is set to 'Scheduled' for the long (24hr) entries,
+the predicted schedule  and next visit update will also be marked 'Scheduled'.
+The actual observation from ConsDB will be marked 'Observed', at this point remaining entries in the past
+not matched to observations will be marked 'Aborted'
+
 
 
 \subsection{TAP service}
