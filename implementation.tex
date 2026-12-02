@@ -65,7 +65,7 @@ The EFD messages are replicated there so we can pick up the scheduler messages a
 \subsubsection{24 hour schedule}
 The 24 hour schedule may be access at USDF by a call to an API in rubin-sim 2.2.3+ \\
 {\texttt sim\_archive.fetch\_obsloctap\_visits(nights=2)}.
-This result can be processed and entries with priority 2 put in the obsplan table.
+This result can be processed and entries with priority 0 put in the obsplan table.
 It should be robust against a second call so should always try to update or delete overlapping times.
 
 In theory {\texttt target\_id} should be in this data i and propagates through the observing chain
