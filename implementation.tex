@@ -29,13 +29,13 @@ The yaml was added to {\code sdm\_schema} so Felis may be used to create the sch
 
 I did not find Felis on pips so I grabbed \url{git@github.com:lsst/felis.git} and installed it with {\tt pip install .}.
 
-I also cloned \url{git@github.com:lsst/sdm_schemas.git}.
+\url{git@github.com:lsst/sdm_schemas.git} was cloned.
 
-This allowed the Felis execution, database login and table creation:\footnote{ivoa. was removed  from th DDL} \\
+This allowed the Felis execution, database login and table creation:\footnote{ivoa. was removed  from the DDL} \\
 \begin{code}
 Felis create-all --engine-url="\$engine\_url" --dry-run  sdm\_schemas/yml/obsloctap.yaml > obsloctap.sql
 
-psql -h usdf-butler-session.slac.stanford.edu -U rubin lsstdb1
+psql -h usdf-butler.slac.stanford.edu -U obsloctap lsstdb1
 
 lsstdb1=> create schema obsloctap;
 lsstdb1=> create schema obsloctap\_dev;
@@ -44,9 +44,12 @@ SET SEARCH\_PATH = obsloctap\_dev;
 \textbackslash{}\textbackslash{}i obsplan.sql
 
 \textbackslash{}\textbackslash{}SET SEARCH\_PATH = obsloctap;
+
 \textbackslash{}\textbackslash{}i obsplan.sql
 
 \end{code}
+
+The \texttt{obsloctap} database user is used here; its password is in the vault (see \secref{sec:dbusers}).
 
 Can check the default schema an if  it exists with:
 \begin{code}
@@ -82,7 +85,7 @@ Finally we intended to  look at {\texttt lsst.sal.MTHeaderService.logevent\_larg
 However all of this is already in {\texttt ConsDB} so we though a query there would be more appropriate.
 
 ConsDB schema is in {\texttt sql\_schemas}\footnote{\url{https://sdm-schemas.lsst.io/cdb_lsstcam.html}}.
-Though there is a ConsDB\_query client in rubin\_nights - the current code accesses directly using the credentials passed to the container.  The query to get the observation data looks like this:
+Though there is a ConsDB\_query client in rubin\_nights - the current code accesses directly using the credentials passed to the container (the \texttt{obsloctap} user, see \secref{sec:dbusers}).  The query to get the observation data looks like this:
 
 \begin{code}
 SELECT exposure\_id,obs\_start\_mjd,obs\_end\_mjd,band,physical\_filter,s\_ra,s\_dec,target\_name,science\_program,scheduler\_note from cdb\_lsstcam.exposure where obs\_start\_mjd between 60858.98263978243 and 60859.98263978243 and can\_see\_sky = True order by obs\_start\_mjd
@@ -96,6 +99,12 @@ The code for this is in consdbhelp.py.
 
 Each of the 3 DB updates run at different cadences.
 All are called from ScheduleLoop.py - which runs each in its own thread using asyncio runner.
+
+\paragraph{State of obsplan entries}
+Obsplan \texttt{execution\_status} is set to 'Scheduled' for the long (24hr) entries,
+the predicted schedule  and next visit update will also be marked 'Scheduled'.
+The actual observation from ConsDB will be marked 'Observed', at this point remaining entries in the past
+not matched to observations will be marked 'Aborted'
 
 
 
@@ -123,5 +132,10 @@ Though not very efficient a simple rendering to HTML is provided at :
 \subsection{Phalanx}
 Deployment is with Phalanx  see \url{https://phalanx.lsst.io/index.html}.
 Specifically \url{https://phalanx.lsst.io/applications/obsloctap/index.html}.
+
+\subsubsection{Database users} \label{sec:dbusers}
+Both databases used by the service, the \DB (Postgres) and ConsDB, have an \texttt{obsloctap} user.
+The passwords for these users are held in the vault.
+The usernames are specified in the Phalanx values files under \texttt{config} for the obsloctap application.
 
 
